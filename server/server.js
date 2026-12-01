@@ -2,6 +2,7 @@
 import express from 'express';
 import cors from 'cors';
 import { createClient } from '@supabase/supabase-js';
+import process from 'node:process';
 
 const supabase = createClient(
   process.env.SUPABASE_URL,
@@ -43,6 +44,20 @@ app.post('/notes', async function (req, res) {
   res.status(201).json(data);
 });
 
+app.delete('/notes/:id', async function (req, res) {
+  const { error } = await supabase
+    .from('notes')
+    .delete()
+    .eq('id', req.params.id);
+
+  if (error) {
+    return res.status(500).json({ error: error.message });
+  }
+
+  res.status(204).end();
+});
+
 app.listen(PORT, function () {
   console.log(`Server running on http://localhost:${PORT}`);
 });
+
